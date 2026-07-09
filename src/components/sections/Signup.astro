@@ -1,0 +1,81 @@
+---
+/**
+ * Signup — 사전신청 폼 (검증용).
+ * 제출 시 PUBLIC_SIGNUP_ENDPOINT(구글 Apps Script 웹앱 URL)로 POST → 구글시트에 행 추가.
+ * 엔드포인트 미설정 시에도 동작(감사 메시지)하되 저장은 안 됨(콘솔 경고). 설정: google-sheet/SETUP.md
+ */
+interface Props {
+  title?: string;
+  description?: string;
+  buttonText?: string;
+}
+const {
+  title = '먼저 사용해보기 — 사전신청',
+  description = '정식 오픈 시 가장 먼저 초대해 드립니다.',
+  buttonText = '신청하기',
+} = Astro.props;
+const endpoint = import.meta.env.PUBLIC_SIGNUP_ENDPOINT || '';
+const inputClass =
+  'h-11 w-full rounded-md border border-input bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors';
+---
+
+<section id="signup" class="py-16 md:py-24 bg-muted/30">
+  <div class="container max-w-5xl mx-auto px-6">
+    <div class="rounded-lg border bg-card text-card-foreground p-8 md:p-12 mx-auto max-w-xl">
+      <h2 class="text-3xl font-bold leading-[1.1] sm:text-3xl md:text-4xl text-center">{title}</h2>
+      {description && <p class="mt-4 text-muted-foreground text-center">{description}</p>}
+
+      <form id="signup-form" class="mt-8 grid gap-3 text-left" novalidate data-endpoint={endpoint}>
+        <div>
+          <label for="su-name" class="sr-only">이름</label>
+          <input id="su-name" name="name" type="text" required placeholder="이름" class={inputClass} />
+        </div>
+        <div>
+          <label for="su-contact" class="sr-only">이메일 또는 연락처</label>
+          <input id="su-contact" name="contact" type="text" required placeholder="이메일 또는 연락처" class={inputClass} />
+        </div>
+        <div>
+          <label for="su-note" class="sr-only">한 줄 메모 (선택)</label>
+          <input id="su-note" name="note" type="text" placeholder="한 줄 메모 (선택)" class={inputClass} />
+        </div>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 mt-2"
+        >
+          {buttonText}
+        </button>
+      </form>
+
+      <p id="signup-done" class="hidden mt-6 text-center font-medium text-foreground">
+        신청 감사합니다! 오픈 때 가장 먼저 연락드릴게요. 🙌
+      </p>
+      <p class="mt-4 text-xs text-muted-foreground text-center">
+        입력하신 정보는 사전신청 안내에만 사용됩니다.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('signup-form') as HTMLFormElement | null;
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const endpoint = form.dataset.endpoint;
+        const data = new FormData(form);
+        data.append('source', location.pathname);
+        data.append('ts', new Date().toISOString());
+        try {
+          if (endpoint) {
+            await fetch(endpoint, { method: 'POST', mode: 'no-cors', body: data });
+          } else {
+            console.warn('[signup] PUBLIC_SIGNUP_ENDPOINT 미설정 — 제출이 저장되지 않습니다. google-sheet/SETUP.md 참고.');
+          }
+        } catch (err) {
+          console.error('[signup] 전송 실패:', err);
+        }
+        form.classList.add('hidden');
+        document.getElementById('signup-done')?.classList.remove('hidden');
+      });
+    }
+  </script>
+</section>
