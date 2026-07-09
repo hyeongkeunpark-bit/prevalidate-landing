@@ -22,12 +22,8 @@ interface Props {
 const { variant = 'boxed' } = Astro.props;
 
 const navItems = [
-  { href: '/', label: 'Home' },
-  { href: '/pages', label: 'Pages' },
-  { href: '/sections', label: 'Sections' },
-  { href: '/components', label: 'Components' },
-  { href: '/docs', label: 'Docs' },
-  { href: '/changelog', label: 'Changelog' },
+  { href: '#features', label: '기능' },
+  { href: '#signup', label: '사전신청' },
 ];
 
 const currentPath = Astro.url.pathname;
